@@ -1,0 +1,42 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using MvcCoreAwsS3.Services;
+using System.Security.AccessControl;
+using System.Threading.Tasks;
+
+namespace MvcCoreAwsS3.Controllers
+{
+    public class AwsFilesController : Controller
+    {
+        private ServiceStorageS3 service;
+        public AwsFilesController(ServiceStorageS3 service)
+        {
+            this.service = service;
+        }
+        public async Task<IActionResult> Index()
+        {
+            List<string> files = await this.service.GetFilesAsync();
+            ViewData["MENSAJE"] = TempData["MENSAJE"];
+            return View(files);
+        }
+        public async Task<IActionResult> DeleteFile(string filename)
+        {
+            this.service.DeleteFileAsync(filename);
+            return RedirectToAction("Index");
+        }
+        public IActionResult UploadFile()
+        {
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> UploadFile(IFormFile file)
+        {
+            int codigo = 0;
+            using(Stream stream = file.OpenReadStream())
+            {
+                codigo = await this.service.UploadFileAsync(file.FileName,stream);
+            }
+            TempData["MENSAJE"] = "Http Status Code" + codigo;
+            return RedirectToAction("Index");
+        }
+    }
+}
