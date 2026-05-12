@@ -14,6 +14,8 @@ namespace MvcCoreAwsS3.Services
                 ("AWS:BucketName");
             this.clientS3 = clientS3;
         }
+        //METODO PARA RECUPERAR TODOS LOS FICHEROS
+        //DEBEMOS INDICAR LA VERSION QUE TENGAMOS
         public async Task<List<string>> GetFilesAsync()
         {
             ListVersionsResponse response = await this.clientS3.ListVersionsAsync(this.BuketName);
@@ -46,8 +48,11 @@ namespace MvcCoreAwsS3.Services
         {
             DeleteObjectResponse response = await this.clientS3.DeleteObjectAsync(this.BuketName, fileName);
         }
-        //METODO PARA RECUPERAR TODOS LOS FICHEROS
-        //DEBEMOS INDICAR LA VERSION QUE TENGAMOS
-        
+
+        public async Task<Stream> GetPrivateFileAsync(string fileName)
+        {
+            GetObjectResponse response = await this.clientS3.GetObjectAsync(this.BuketName, fileName);
+            return response.ResponseStream;
+        }
     }
 }

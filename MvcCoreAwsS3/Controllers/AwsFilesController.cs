@@ -38,5 +38,10 @@ namespace MvcCoreAwsS3.Controllers
             TempData["MENSAJE"] = "Http Status Code" + codigo;
             return RedirectToAction("Index");
         }
+        public async Task<IActionResult> PrivateFile(string filename)
+        {
+            Stream stream = await this.service.GetPrivateFileAsync(filename);
+            return File(stream, "image/png");
+        }
     }
 }

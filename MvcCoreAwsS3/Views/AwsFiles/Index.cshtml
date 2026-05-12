@@ -1,5 +1,7 @@
 ﻿@model List<string>
-
+@{
+    string bucketUrl = configuration.GetValue<string>("AWS:BucketUrl");
+}
     <h1>AWS Files S3</h1>
 <a asp-controller="AwsFiles"
    asp-action="UploadFile" class="btn btn-primary">Upload Files</a>
@@ -8,12 +10,15 @@
     @foreach (string fileName in Model)
     {
         <div class="card" style="width: 18rem;">
-            <img class="card-img-top" src="https://bucket-core-apd.s3.us-east-1.amazonaws.com/@fileName">
+            <img class="card-img-top" src="@bucketUrl@fileName">
             <div class="card-body">
                 <h5 class="card-title">@fileName</h5>
                 <a asp-controller="AwsFiles" 
                 asp-action="DeleteFile" 
                 asp-route-filename="@fileName" class="btn btn-danger">Delete</a>
+                <a asp-controller="AwsFiles"
+                   asp-action="PrivateFile"
+                   asp-route-filename="@fileName" class="btn btn-warning">PrivateFile</a>
             </div>
         </div>
     }
